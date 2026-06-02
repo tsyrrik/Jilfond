@@ -27,6 +27,19 @@ services:
         condition: service_healthy
     command: php artisan queue:work database --tries=3 --timeout=60 --sleep=1
 
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: notification-service-scheduler
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      pgsql:
+        condition: service_healthy
+    command: php artisan schedule:work
+
   pgsql:
     image: postgres:16-alpine
     container_name: notification-service-pgsql
